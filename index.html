@@ -66,7 +66,7 @@ const us=SCOPE[me.role].filter(u=>!F.unit||u===F.unit),row=(t,f)=>[t,...us.map(f
 const net=u=>r2(sum(M[0][1],u)-sum(M[1][1],u)-sum(M[2][1],u));
 const made=u=>r2(D.docs.filter(d=>!d.void&&d.type==='production'&&d.unit===u&&inF(d)).reduce((a,d)=>a+n(d.made),0)),sv=u=>r2(Object.values(S).filter(x=>x.u===u).reduce((a,x)=>a+x.v,0));
 return[['البيان',...us.map(u=>U[u]),'الإجمالي'],[...(me.role[0]==='m'?[]:[...M.map(([t,f])=>row(t,u=>sum(f,u))),row('صافي الربح',net),row('رصيد الخزينة (حتى تاريخه)',u=>r2(sum(x=>x.dr==='الخزينة',u)-sum(x=>x.cr==='الخزينة',u)))]),row('قيمة المخزون',sv),row('الإنتاج',made)]]}}
-function render(){$('#hd').innerHTML=`<b>Carpet ERP</b><span>${esc(me.name)} (${R[me.role]})</span><span>${day()}</span><span>${navigator.onLine?'متصل':'بدون إنترنت'}</span><button onclick="location.reload()">خروج</button>`;
+function render(){$('#hd').innerHTML=`<b>Carpet ERP</b><span>${esc(me.name)} (${R[me.role]})</span><span>${day()}</span><span>${navigator.onLine?'متصل':'بدون إنترنت'}</span><button onclick="pw()">تغيير كلمة المرور</button><button onclick="location.reload()">خروج</button>`;
 $('#nv').innerHTML=PAGES().map(([k,t])=>`<button class="${k===page?'on':''}" onclick="page='${k}';render()">${t}</button>`).join('');
 let h=`<h2>${Object.fromEntries(PAGES())[page]}</h2><div class="bar">${['from','to'].map(k=>`<label>${k==='from'?'من':'إلى'}<input type="date" value="${F[k]}" onchange="F.${k}=this.value;render()"></label>`).join('')}<label>القسم<select onchange="F.unit=this.value;render()"><option value="">الكل</option>${SCOPE[me.role].map(u=>`<option value="${u}" ${F.unit===u?'selected':''}>${U[u]}</option>`).join('')}</select></label></div>`;
 const f=b=>`<form onsubmit="save(event)">${b}<button>حفظ</button></form>`;
@@ -108,4 +108,4 @@ if(first){const id=crypto.randomUUID();await put('users',{id,name:o.name,role:'o
 for(const u of D.users)if(u.name===o.name&&!u.off&&u.pass===await hash(u.id+o.pass)){me=u;await audit('دخول',{});await load();return render()}
 alert('بيانات الدخول غير صحيحة')}}
 start();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+</script><script src="pw.js"></script></body></html>
