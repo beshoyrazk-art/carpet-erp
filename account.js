@@ -27,9 +27,14 @@ async function saveSheet(btn){cust=$('#cust').value.trim();const ls=filled();
 if(!cust)return alert('اكتب اسم العميل');
 if(!ls.length||ls.some(l=>!l.date||(!l.total&&!l.pay)||((l.count||l.price)&&!(l.name&&l.total>0))))return alert('راجع السطور: الصنف والعدد والسعر، أو مبلغ الدفعة');
 let c=current();const fresh=!c;if(fresh)c={id:crypto.randomUUID(),name:cust,kind:'c',unit:ls[0].unit,phone:''};
+const S=calc().S,need={},miss=[];
+for(const l of ls){if(!l.total)continue;const it=D.items.find(x=>x.name===l.name),k=l.unit+'|'+it?.id,have=S[k]?.q||0,want=r2((need[k]||0)+l.qty);
+if(it&&want<=have)need[k]=want;else{l.out=true;miss.push(l.name+' ('+U[l.unit]+'): المطلوب '+l.qty+'، المتاح '+(it?r2(have-(need[k]||0)):0))}}
+if(miss.length){const m='بضاعة مش موجودة في المخزن:\n'+miss.join('\n');
+if(me.role!=='owner')return alert(m+'\nالبيع محتاج موافقة المالك');if(!confirm(m+'\nتبيعها برضه؟'))return}
 const inv=crypto.randomUUID(),serial=new Set(D.docs.filter(d=>d.serial).map(d=>d.inv)).size+1,at=Date.now(),sales=ls.some(l=>l.total),docs=[];
 ls.forEach((l,i)=>{const base=()=>({id:crypto.randomUUID(),date:l.date,unit:l.unit,party:c.id,user:me.name,at:at+i*2,no:'INV-'+serial,...(sales?{inv,serial}:{})});
-if(l.total){const it=D.items.find(x=>x.name===l.name);docs.push({...base(),type:it?'sale':'free',item:it?.id,name:l.name,w:l.w,h:l.h,count:l.count,qty:l.qty,price:l.price,paid:0})}
+if(l.total){const it=D.items.find(x=>x.name===l.name);docs.push({...base(),type:l.out?'free':'sale',item:l.out?undefined:it.id,name:l.name,w:l.w,h:l.h,count:l.count,qty:l.qty,price:l.price,paid:0})}
 if(l.pay)docs.push({...base(),at:at+i*2+1,type:'receipt',amount:l.pay,note:l.total?'':l.name.replace(/^دفع[ةه]\s*/,'')})});
 D.docs.push(...docs);const bad=negative();D.docs.splice(-docs.length);
 if(bad)return alert('فيه صنف مسجل في المخزن ورصيده لا يكفي');
