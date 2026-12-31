@@ -8,6 +8,7 @@ main{flex:1;padding:12px;min-width:0}button,input,select{font:inherit;padding:8p
 form,.bar{display:flex;flex-wrap:wrap;gap:8px;background:var(--c);padding:10px;margin-bottom:10px;border-radius:8px}label{display:grid;font-size:13px}
 .w{overflow-x:auto;background:var(--c)}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--l);padding:7px;text-align:right;white-space:nowrap}
 @media(max-width:700px){#app{display:block}nav{width:auto;display:flex;overflow:auto}nav button{width:auto;white-space:nowrap}}@media print{nav,form,.bar,header,button{display:none}}
+#lg{flex-direction:column;max-width:360px;margin:24px auto}
 </style></head><body><header id="hd"></header><div id="app"><nav id="nv"></nav><main id="mn"></main></div>
 <script>
 const U={F1:'الدور الأول',F2:'الدور الثاني',SH:'المعرض'},R={owner:'المالك',m1:'مدير الدور الأول',m2:'مدير الدور الثاني',fa:'محاسب المصنع',sa:'محاسب المعرض'},SCOPE={owner:['F1','F2','SH'],m1:['F1'],m2:['F2'],fa:['F1','F2'],sa:['SH']};
