@@ -1,0 +1,7 @@
+:root{--bg:#f4f0ea;--a:#3b2a24;--t:#33241f;--l:#e2d8c8}
+header{border-bottom:4px solid #e3c77a}
+header::before{content:"";width:74px;height:54px;border-radius:6px;background:url(logo.png) center/cover}
+header b{color:#e3c77a}
+button{color:#f6e3a6}
+nav button{color:var(--t)}nav button.on{color:#f6e3a6}
+#lg::before{content:"";height:190px;border-radius:8px;background:url(logo.png) center/cover}
