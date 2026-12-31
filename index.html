@@ -108,4 +108,4 @@ if(first){const id=crypto.randomUUID();await put('users',{id,name:o.name,role:'o
 for(const u of D.users)if(u.name===o.name&&!u.off&&u.pass===await hash(u.id+o.pass)){me=u;await audit('دخول',{});await load();return render()}
 alert('بيانات الدخول غير صحيحة')}}
 start();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-</script><script src="pw.js"></script><script src="admin.js"></script></body></html>
+</script><script src="pw.js"></script><script src="admin.js"></script><script src="invoice.js"></script></body></html>
