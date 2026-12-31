@@ -1,0 +1,110 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carpet ERP</title><link rel="manifest" href="manifest.json">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+:root{--bg:#eef1f0;--c:#fff;--t:#1d2b2a;--a:#1f5c57;--l:#d5dedc}*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{background:var(--a);color:#fff;padding:10px 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#app{display:flex}nav{width:180px;padding:8px}nav button{display:block;width:100%;text-align:right;margin:2px 0;background:none;color:var(--t)}nav button.on{background:var(--a);color:#fff}
+main{flex:1;padding:12px;min-width:0}button,input,select{font:inherit;padding:8px;border:1px solid var(--l);border-radius:6px}button{background:var(--a);color:#fff;cursor:pointer}
+form,.bar{display:flex;flex-wrap:wrap;gap:8px;background:var(--c);padding:10px;margin-bottom:10px;border-radius:8px}label{display:grid;font-size:13px}
+.w{overflow-x:auto;background:var(--c)}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--l);padding:7px;text-align:right;white-space:nowrap}
+@media(max-width:700px){#app{display:block}nav{width:auto;display:flex;overflow:auto}nav button{width:auto;white-space:nowrap}}@media print{nav,form,.bar,header,button{display:none}}
+</style></head><body><header id="hd"></header><div id="app"><nav id="nv"></nav><main id="mn"></main></div>
+<script>
+const U={F1:'الدور الأول',F2:'الدور الثاني',SH:'المعرض'},R={owner:'المالك',m1:'مدير الدور الأول',m2:'مدير الدور الثاني',fa:'محاسب المصنع',sa:'محاسب المعرض'},SCOPE={owner:['F1','F2','SH'],m1:['F1'],m2:['F2'],fa:['F1','F2'],sa:['SH']};
+const T={purchase:'المشتريات',sale:'المبيعات',production:'الإنتاج',transfer:'التحويلات',expense:'المصروفات',receipt:'المقبوضات',payment:'المدفوعات',capital:'رأس المال'};
+let db,me,D={items:[],parties:[],docs:[],users:[],log:[]},page='home',F={from:'',to:'',unit:'',q:''},sheet=[];
+const $=s=>document.querySelector(s),n=v=>+v||0,r2=v=>Math.round(v*100)/100,day=()=>new Date().toLocaleDateString('en-CA'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const open=()=>new Promise((ok,no)=>{const q=indexedDB.open('carpet-erp',1);q.onupgradeneeded=()=>Object.keys(D).forEach(s=>q.result.createObjectStore(s,{keyPath:'id'}));q.onsuccess=()=>ok(db=q.result);q.onerror=()=>no(q.error)});
+const all=s=>new Promise(ok=>{const q=db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>ok(q.result)});
+const put=(s,o)=>new Promise((ok,no)=>{const x=db.transaction(s,'readwrite');x.objectStore(s).put(o);x.oncomplete=ok;x.onerror=()=>no(x.error)});
+async function load(){for(const s in D)D[s]=await all(s);D.docs.sort((a,b)=>a.at-b.at)}
+const audit=(op,data)=>put('log',{id:crypto.randomUUID(),at:Date.now(),user:me.name,op,data:JSON.stringify(data)});
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const item=id=>D.items.find(i=>i.id===id)||{},party=id=>D.parties.find(p=>p.id===id)||{};
+/* المخزون والتكلفة والقيود كلها تُشتق من المستندات بترتيب إدخالها */
+function calc(){const S={},J=[],B={};const s=(u,i)=>S[u+'|'+i]??={u,i,q:0,v:0};
+const e=(d,u,dr,cr,a)=>{a=r2(a);if(a)J.push({date:d.date,no:d.no,unit:u,dr,cr,amount:a})};
+const take=(u,i,q)=>{const x=s(u,i),c=x.q>0?x.v/x.q*q:0;x.q=r2(x.q-q);x.v-=c;return c};
+const add=(u,i,q,v)=>{const x=s(u,i);x.q=r2(x.q+q);x.v+=v};
+const bal=(p,a)=>{if(p)B[p]=r2((B[p]||0)+a)};
+for(const d of D.docs){if(d.void)continue;const u=d.unit,total=r2(n(d.qty)*n(d.price)-n(d.discount)),paid=n(d.paid),rest=r2(total-paid);
+if(d.type==='purchase'){add(u,d.item,n(d.qty),total);e(d,u,'المخزون','الخزينة',paid);e(d,u,'المخزون','الموردون',rest);bal(d.party,-rest)}
+if(d.type==='sale'){const c=take(u,d.item,n(d.qty));e(d,u,'الخزينة','المبيعات',paid);e(d,u,'العملاء','المبيعات',rest);e(d,u,'تكلفة البضاعة المباعة','المخزون',c);bal(d.party,rest)}
+if(d.type==='production'){const c=take(u,d.item,n(d.qty)),x=n(d.extra);add(u,d.out,n(d.made),c+x);e(d,u,'مخزون إنتاج تام','المخزون',c);e(d,u,'مخزون إنتاج تام','الخزينة',x)}
+if(d.type==='transfer'){const c=take(u,d.item,n(d.qty));e(d,u,'بضاعة بالطريق','المخزون',c);if(d.received){add(d.to,d.item,n(d.qty),c);e({...d,date:d.received},d.to,'المخزون','جاري التحويلات',c);e({...d,date:d.received},u,'جاري التحويلات','بضاعة بالطريق',c)}}
+if(d.type==='expense')e(d,u,'المصروفات','الخزينة',d.amount);
+if(d.type==='capital')e(d,u,'الخزينة','رأس المال',d.amount);
+if(d.type==='receipt'){e(d,u,'الخزينة','العملاء',d.amount);bal(d.party,-n(d.amount))}
+if(d.type==='payment'){e(d,u,'الموردون','الخزينة',d.amount);bal(d.party,n(d.amount))}}
+return{S,J,B}}
+const inF=(x,u=x.unit)=>SCOPE[me.role].includes(u)&&(!F.unit||u===F.unit)&&(!F.from||!x.date||x.date>=F.from)&&(!F.to||!x.date||x.date<=F.to);
+const PAGES=()=>{const m=me.role[0]==='m';return Object.entries({home:'لوحة التحكم',...(m?{production:T.production}:T),stock:'المخزون',items:'الأصناف',...(m?{}:{parties:'العملاء والموردون',journal:'القيود اليومية',trial:'ميزان المراجعة'}),...(me.role==='owner'?{users:'المستخدمون',log:'سجل العمليات',backup:'النسخ الاحتياطي'}:{})}).filter(([k])=>!(k==='capital'&&me.role!=='owner'))};
+const sel=(k,l,o)=>`<label>${l}<select name="${k}" required><option value="">اختر</option>${o.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></label>`;
+const inp=(k,l,t='number',req=true,v='')=>`<label>${l}<input name="${k}" type="${t}" value="${v}" ${t==='number'?'step="0.01" min="0"':''} ${req?'required':''}></label>`;
+function fields(t){const units=SCOPE[me.role].map(u=>[u,U[u]]),its=D.items.map(i=>[i.id,i.code+' - '+i.name+' ('+i.uom+')']),ps=k=>D.parties.filter(p=>p.kind===k).map(p=>[p.id,p.name]);
+let h=inp('date','التاريخ','date',true,day())+sel('unit','القسم',units);
+if(t==='purchase'||t==='sale')h+=sel('party',t==='sale'?'العميل':'المورد',ps(t==='sale'?'c':'s'))+sel('item','الصنف',its)+inp('qty','الكمية')+inp('price','سعر الوحدة')+(t==='sale'?inp('discount','الخصم','number',false):'')+inp('paid','المدفوع');
+if(t==='production')h+=sel('item','الخامة',its)+inp('qty','المصروف')+sel('out','المنتج',its)+inp('made','المنتج السليم')+inp('waste','الهالك','number',false)+inp('damaged','التالف','number',false)+inp('extra','تكلفة تشغيل نقدية','number',false);
+if(t==='transfer')h+=sel('to','إلى',Object.entries(U))+sel('item','الصنف',its)+inp('qty','الكمية');
+if(['expense','receipt','payment','capital'].includes(t))h+=(t==='receipt'?sel('party','العميل',ps('c')):t==='payment'?sel('party','المورد',ps('s')):'')+inp('amount','المبلغ');
+return h+inp('note','ملاحظات','text',false)}
+function table(head,rows,act){sheet=[head,...rows];return`<div class="bar"><button onclick="xlsx()">تصدير Excel</button><button onclick="print()">طباعة / PDF</button><input placeholder="بحث" oninput="for(const r of document.querySelectorAll('tbody tr'))r.hidden=!r.textContent.includes(this.value)"></div><div class="w"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}${act?'<th></th>':''}</tr></thead><tbody>${rows.map((r,i)=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}${act?`<td>${act[i]}</td>`:''}</tr>`).join('')}</tbody></table></div>`+(rows.length?'':'<p>لا توجد بيانات بعد</p>')}
+function data(k){const{S,J,B}=calc();
+if(T[k]){const l=D.docs.filter(d=>d.type===k&&(inF(d)||(d.to&&inF(d,d.to))));return[['رقم','التاريخ','القسم','الصنف','الكمية','الطرف / الجهة','المبلغ','المنتج السليم','هالك','تالف','الحالة','المستخدم','ملاحظات'],l.map(d=>[d.no,d.date,U[d.unit],item(d.item).name||'',d.qty||'',party(d.party).name||U[d.to]||'',d.amount?n(d.amount):d.price?r2(d.qty*d.price-n(d.discount)):'',d.made||'',d.waste||'',d.damaged||'',d.void?'ملغي: '+d.void:k==='transfer'?(d.received?'مستلم':'بالطريق'):'مرحل',d.user,d.note||'']),l]}
+if(k==='stock')return[['القسم','الكود','الصنف','الوحدة','الرصيد','القيمة'],Object.values(S).filter(x=>inF({},x.u)).map(x=>[U[x.u],item(x.i).code,item(x.i).name,item(x.i).uom,x.q,r2(x.v)])];
+if(k==='items')return[['الكود','الاسم','النوع','الوحدة','حد أدنى'],D.items.map(i=>[i.code,i.name,i.kind,i.uom,i.min])];
+if(k==='parties')return[['الاسم','النوع','الهاتف','القسم','الرصيد (+ لنا / - علينا)'],D.parties.filter(p=>inF({},p.unit)).map(p=>[p.name,p.kind==='c'?'عميل':'مورد',p.phone,U[p.unit],B[p.id]||0])];
+const j=J.filter(x=>inF(x));
+if(k==='journal')return[['التاريخ','المستند','القسم','من حـ/','إلى حـ/','المبلغ'],j.map(x=>[x.date,x.no,U[x.unit],x.dr,x.cr,x.amount])];
+if(k==='trial'){const a={};for(const x of j){(a[x.dr]??=[0,0])[0]+=x.amount;(a[x.cr]??=[0,0])[1]+=x.amount}return[['الحساب','مدين','دائن','الرصيد'],Object.entries(a).map(([h,[d,c]])=>[h,r2(d),r2(c),r2(d-c)])]}
+if(k==='users')return[['الاسم','الدور','الحالة'],D.users.map(u=>[u.name,R[u.role],u.off?'معطل':'نشط']),D.users];
+if(k==='log')return[['الوقت','المستخدم','العملية','البيانات'],[...D.log].sort((a,b)=>b.at-a.at).map(l=>[new Date(l.at).toLocaleString('ar-EG'),l.user,l.op,l.data])];
+if(k==='home'){const sum=(f,u)=>r2(j.filter(x=>(!u||x.unit===u)&&f(x)).reduce((a,x)=>a+x.amount,0));
+const M=[['المبيعات',x=>x.cr==='المبيعات'],['تكلفة المبيعات',x=>x.dr==='تكلفة البضاعة المباعة'],['المصروفات',x=>x.dr==='المصروفات']];
+const us=SCOPE[me.role].filter(u=>!F.unit||u===F.unit),row=(t,f)=>[t,...us.map(f),r2(us.reduce((a,u)=>a+f(u),0))];
+const net=u=>r2(sum(M[0][1],u)-sum(M[1][1],u)-sum(M[2][1],u));
+const made=u=>r2(D.docs.filter(d=>!d.void&&d.type==='production'&&d.unit===u&&inF(d)).reduce((a,d)=>a+n(d.made),0)),sv=u=>r2(Object.values(S).filter(x=>x.u===u).reduce((a,x)=>a+x.v,0));
+return[['البيان',...us.map(u=>U[u]),'الإجمالي'],[...(me.role[0]==='m'?[]:[...M.map(([t,f])=>row(t,u=>sum(f,u))),row('صافي الربح',net),row('رصيد الخزينة (حتى تاريخه)',u=>r2(sum(x=>x.dr==='الخزينة',u)-sum(x=>x.cr==='الخزينة',u)))]),row('قيمة المخزون',sv),row('الإنتاج',made)]]}}
+function render(){$('#hd').innerHTML=`<b>Carpet ERP</b><span>${esc(me.name)} (${R[me.role]})</span><span>${day()}</span><span>${navigator.onLine?'متصل':'بدون إنترنت'}</span><button onclick="location.reload()">خروج</button>`;
+$('#nv').innerHTML=PAGES().map(([k,t])=>`<button class="${k===page?'on':''}" onclick="page='${k}';render()">${t}</button>`).join('');
+let h=`<h2>${Object.fromEntries(PAGES())[page]}</h2><div class="bar">${['from','to'].map(k=>`<label>${k==='from'?'من':'إلى'}<input type="date" value="${F[k]}" onchange="F.${k}=this.value;render()"></label>`).join('')}<label>القسم<select onchange="F.unit=this.value;render()"><option value="">الكل</option>${SCOPE[me.role].map(u=>`<option value="${u}" ${F.unit===u?'selected':''}>${U[u]}</option>`).join('')}</select></label></div>`;
+const f=b=>`<form onsubmit="save(event)">${b}<button>حفظ</button></form>`;
+if(T[page])h+=f(fields(page));
+if(page==='items')h+=f(inp('code','الكود','text')+inp('name','الاسم','text')+sel('kind','النوع',[['خامة','خامة'],['منتج تام','منتج تام']])+inp('uom','الوحدة (لفة، متر، كيلو...)','text')+inp('min','الحد الأدنى','number',false));
+if(page==='parties')h+=f(inp('name','الاسم','text')+sel('kind','النوع',[['c','عميل'],['s','مورد']])+sel('unit','القسم',SCOPE[me.role].map(u=>[u,U[u]]))+inp('phone','الهاتف','tel',false));
+if(page==='users')h+=f(inp('name','الاسم','text')+inp('pass','كلمة المرور','password')+sel('role','الدور',Object.entries(R)));
+if(page==='backup')h+=`<div class="bar"><button onclick="backup()">تنزيل نسخة احتياطية</button><button onclick="xlsx(true)">تصدير كل البيانات Excel</button><label>استعادة / دمج نسخة<input type="file" accept=".json" onchange="restore(this.files[0])"></label></div>`;
+else{const[head,rows,src]=data(page);let act;
+if(src&&page==='users')act=src.map(u=>u.id===me.id?'':`<button onclick="toggle('${u.id}')">${u.off?'تفعيل':'تعطيل'}</button>`);
+else if(src)act=src.map(d=>d.void?'':(d.type==='transfer'&&!d.received&&SCOPE[me.role].includes(d.to)?`<button onclick="receive('${d.id}')">استلام</button> `:'')+(me.role==='owner'?`<button onclick="cancel('${d.id}')">إلغاء</button>`:''));
+h+=table(head,rows,act)}
+$('#mn').innerHTML=h}
+function negative(){return Object.values(calc().S).some(x=>x.q<0)}
+async function save(ev){ev.preventDefault();const btn=ev.submitter;btn.disabled=true;const o=Object.fromEntries(new FormData(ev.target));o.id=crypto.randomUUID();
+const fail=m=>{alert(m);btn.disabled=false};
+if(T[page]){o.type=page;o.at=Date.now();o.user=me.name;o.no=page+'-'+o.id.slice(0,8);
+if((page==='sale'||page==='purchase')&&(n(o.qty)<=0||n(o.paid)>r2(o.qty*o.price-n(o.discount))))return fail('راجع الكمية والمدفوع');
+if(page==='transfer'&&o.to===o.unit)return fail('اختر جهة استلام مختلفة');
+D.docs.push(o);if(negative()){D.docs.pop();return fail('الرصيد غير كافٍ')}D.docs.pop();await put('docs',o)}
+else{if(page==='items'&&D.items.some(i=>i.code===o.code))return fail('الكود مكرر');
+if(page==='users'){if(D.users.some(u=>u.name===o.name))return fail('الاسم مكرر');o.pass=await hash(o.id+o.pass)}await put(page,o)}
+await audit('إضافة '+page,{...o,pass:undefined});await load();render()}
+async function receive(id){const d=D.docs.find(d=>d.id===id);d.received=day();await put('docs',d);await audit('استلام تحويل',d);render()}
+async function cancel(id){const why=prompt('سبب الإلغاء');if(!why)return;const d=D.docs.find(d=>d.id===id);d.void=why;if(negative()){delete d.void;return alert('لا يمكن الإلغاء: سيصبح المخزون سالبًا')}await put('docs',d);await audit('إلغاء',d);render()}
+async function toggle(id){const u=D.users.find(u=>u.id===id);u.off=!u.off;await put('users',u);await audit('تغيير حالة مستخدم',{name:u.name,off:u.off});render()}
+function down(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+async function xlsx(full){if(!window.ExcelJS)return alert('مكتبة Excel لم تُحمّل؛ افتح البرنامج مرة وأنت متصل');const w=new ExcelJS.Workbook(),keys=full?PAGES().map(p=>p[0]).filter(k=>k!=='backup'):[page],keep=F;if(full)F={from:'',to:'',unit:''};
+for(const k of keys){const title=Object.fromEntries(PAGES())[k],[h,rows]=data(k),s=w.addWorksheet(title,{views:[{rightToLeft:true}]});s.addRows([['Carpet ERP'],[title],['تاريخ التصدير: '+day()],['الفترة: '+(F.from||'البداية')+' - '+(F.to||'اليوم')],h,...rows]);s.getRow(5).font={bold:true};s.autoFilter={from:{row:5,column:1},to:{row:5,column:h.length}};s.columns.forEach(c=>{c.width=18;c.numFmt='#,##0.00'})}
+F=keep;down(new Blob([await w.xlsx.writeBuffer()]),(full?'all':page)+'-'+day()+'.xlsx')}
+async function backup(){const body=JSON.stringify(D);down(new Blob([JSON.stringify({app:'carpet-erp',sum:await hash(body),body})]),'backup-'+day()+'.json')}
+async function restore(file){try{const b=JSON.parse(await file.text());if(b.app!=='carpet-erp'||await hash(b.body)!==b.sum)throw 0;const x=JSON.parse(b.body);
+for(const s in D)for(const o of x[s]||[]){const old=D[s].find(y=>y.id===o.id);if(!old||(s==='docs'&&((o.void&&!old.void)||(o.received&&!old.received))))await put(s,{...old,...o})}
+await audit('استعادة نسخة',{file:file.name});await load();render();alert('تم الدمج')}catch{alert('ملف النسخة غير سليم')}}
+async function start(){await open();await load();const first=!D.users.length;
+$('#mn').innerHTML=`<form id="lg"><h3>${first?'إنشاء حساب المالك':'تسجيل الدخول'}</h3>${inp('name','الاسم','text')+inp('pass','كلمة المرور','password')}<button>دخول</button></form>`;
+$('#lg').onsubmit=async ev=>{ev.preventDefault();const o=Object.fromEntries(new FormData(ev.target));
+if(first){const id=crypto.randomUUID();await put('users',{id,name:o.name,role:'owner',pass:await hash(id+o.pass)});await load()}
+for(const u of D.users)if(u.name===o.name&&!u.off&&u.pass===await hash(u.id+o.pass)){me=u;await audit('دخول',{});await load();return render()}
+alert('بيانات الدخول غير صحيحة')}}
+start();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
