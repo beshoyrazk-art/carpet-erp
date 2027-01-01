@@ -41,5 +41,5 @@ $('#mn h2').insertAdjacentHTML('afterend',`<div class="bar">${[['d','اليوم'
 const addCol=(list,btn)=>{$('#mn thead tr').insertAdjacentHTML('beforeend','<th></th>');document.querySelectorAll('#mn tbody tr').forEach((tr,i)=>tr.insertAdjacentHTML('beforeend',`<td>${btn(list[i])}</td>`))};
 if(page==='items'&&me.role==='owner')addCol(D.items,x=>`<button onclick="edit('items','${x.id}')">تعديل</button>`);
 if(page==='parties')addCol(D.parties.filter(p=>inF({},p.unit)),x=>`<button onclick="edit('parties','${x.id}')">تعديل</button>`);
-if(page==='stock'&&me.role==='owner')addCol(Object.values(calc().S).filter(x=>inF({},x.u)),x=>`<button onclick="stocktake('${x.u}','${x.i}')">جرد</button>`)};
+if(page==='stock'&&['owner','fa','sa'].includes(me.role))addCol(Object.values(calc().S).filter(x=>inF({},x.u)),x=>`<button onclick="stocktake('${x.u}','${x.i}')">جرد</button>`)};
 document.head.insertAdjacentHTML('beforeend','<style>.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px}.cards div{background:#fff;border-radius:10px;border-top:4px solid #e3c77a;padding:10px;display:grid}.cards b{font-size:21px}</style>');
