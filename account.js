@@ -40,9 +40,9 @@ D.docs.push(...docs);const bad=negative();D.docs.splice(-docs.length);
 if(bad)return alert('فيه صنف مسجل في المخزن ورصيده لا يكفي');
 btn.disabled=true;if(fresh)await put('parties',c);for(const d of docs)await put('docs',d);await audit('حساب عميل '+cust,docs);await load();render();
 if(sales)invoice(docs[0].id)}
-const moves=pid=>D.docs.filter(d=>!d.void&&d.party===pid&&SCOPE[me.role].includes(d.unit)&&['sale','free','receipt','opening'].includes(d.type)).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
-const delta=d=>d.type==='sale'||d.type==='free'?amt(d)-n(d.paid):d.type==='receipt'?-n(d.amount):n(d.amount);
-const row=d=>d.type==='sale'||d.type==='free'?[d.date,d.name||item(d.item).name,`${d.w||1} × ${d.h||1}`,d.count||d.qty,d.price,amt(d),n(d.paid)||'']:d.type==='receipt'?[d.date,'دفعة '+(d.note||''),'','','','',n(d.amount)]:[d.date,'رصيد سابق','','','',n(d.amount),''];
+const moves=pid=>D.docs.filter(d=>!d.void&&d.party===pid&&SCOPE[me.role].includes(d.unit)&&['sale','free','receipt','opening','return'].includes(d.type)).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
+const delta=d=>d.type==='return'?-amt(d):d.type==='sale'||d.type==='free'?amt(d)-n(d.paid):d.type==='receipt'?-n(d.amount):n(d.amount);
+const row=d=>d.type==='return'?[d.date,'مرتجع '+d.name,`${d.w||1} × ${d.h||1}`,d.count,d.price,-amt(d),'']:d.type==='sale'||d.type==='free'?[d.date,d.name||item(d.item).name,`${d.w||1} × ${d.h||1}`,d.count||d.qty,d.price,amt(d),n(d.paid)||'']:d.type==='receipt'?[d.date,'دفعة '+(d.note||''),'','','','',n(d.amount)]:[d.date,'رصيد سابق','','','',n(d.amount),''];
 const HEAD=['التاريخ','الصنف','المقاس','العدد','السعر','الإجمالي','الدفعات','الرصيد الحالي'];
 function ledger(pid){let b=0;return moves(pid).map(d=>[...row(d),b=r2(b+delta(d))])}
 function sheetBox(title,head,rows,foot,extra=''){$('#inv')?.remove();document.body.insertAdjacentHTML('beforeend',`<div id="inv"><button onclick="print()">طباعة / PDF</button> <button onclick="this.parentNode.remove()">إغلاق</button> ${extra}
