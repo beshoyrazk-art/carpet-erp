@@ -33,6 +33,7 @@ if(d.type==='purchase'){add(u,d.item,n(d.qty),total);e(d,u,'المخزون','ا�
 if(d.type==='sale'){const c=take(u,d.item,n(d.qty));e(d,u,'الخزينة','المبيعات',paid);e(d,u,'العملاء','المبيعات',rest);e(d,u,'تكلفة البضاعة المباعة','المخزون',c);bal(d.party,rest)}
 if(d.type==='production'){const c=take(u,d.item,n(d.qty)),x=n(d.extra);add(u,d.out,n(d.made),c+x);e(d,u,'مخزون إنتاج تام','المخزون',c);e(d,u,'مخزون إنتاج تام','الخزينة',x)}
 if(d.type==='transfer'){const c=take(u,d.item,n(d.qty));e(d,u,'بضاعة بالطريق','المخزون',c);if(d.received){add(d.to,d.item,n(d.qty),c);e({...d,date:d.received},d.to,'المخزون','جاري التحويلات',c);e({...d,date:d.received},u,'جاري التحويلات','بضاعة بالطريق',c)}}
+if(d.type==='rawcost'){s(u,d.item).v+=n(d.amount);e(d,u,'المخزون','الخزينة',d.amount)}
 if(d.type==='expense')e(d,u,'المصروفات','الخزينة',d.amount);
 if(d.type==='capital')e(d,u,'الخزينة','رأس المال',d.amount);
 if(d.type==='receipt'){e(d,u,'الخزينة','العملاء',d.amount);bal(d.party,-n(d.amount))}
@@ -108,4 +109,4 @@ if(first){const id=crypto.randomUUID();await put('users',{id,name:o.name,role:'o
 for(const u of D.users)if(u.name===o.name&&!u.off&&u.pass===await hash(u.id+o.pass)){me=u;await audit('دخول',{});await load();return render()}
 alert('بيانات الدخول غير صحيحة')}}
 start();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-</script><script src="pw.js"></script><script src="admin.js"></script><script src="invoice.js"></script><script src="account.js"></script><script src="session.js"></script><script src="void.js"></script><script src="inv2.js"></script><script src="inv3.js"></script><script src="more.js"></script></body></html>
+</script><script src="pw.js"></script><script src="admin.js"></script><script src="invoice.js"></script><script src="account.js"></script><script src="session.js"></script><script src="void.js"></script><script src="inv2.js"></script><script src="inv3.js"></script><script src="more.js"></script><script src="raw.js"></script></body></html>
