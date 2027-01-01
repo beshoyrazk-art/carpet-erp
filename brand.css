@@ -1,10 +1,10 @@
 :root{--bg:#f4f0ea;--a:#3b2a24;--t:#33241f;--l:#e2d8c8}
 header{border-bottom:4px solid #e3c77a}
-header::before{content:"";width:74px;height:54px;border-radius:6px;background:url(logo.png) center/cover}
+header::before{content:"";width:74px;height:54px;border-radius:6px;background:#3b2a24 url(logo.png) center/contain no-repeat}
 header b{color:#e3c77a}
 button{color:#f6e3a6}
 nav button{color:var(--t)}nav button.on{color:#f6e3a6}
-#lg::before{content:"";height:190px;border-radius:8px;background:url(logo.png) center/cover}
+#lg::before{content:"";height:190px;border-radius:8px;background:#3b2a24 url(logo.png) center/contain no-repeat}
 @media screen and (max-width:700px){
 .sh,.sh tbody{display:block}.sh thead{display:none}
 .sh tr{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;margin-bottom:8px;border:2px solid #f58220;border-radius:8px;background:#fff}
