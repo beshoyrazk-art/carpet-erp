@@ -1,0 +1,11 @@
+const qNorm=v=>String(v||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase().trim();
+const qSheet=sheetPage;
+sheetPage=function(){qSheet();const s=$('#cust');if(!s)return;
+const box=document.createElement('input'),list=document.createElement('div');
+box.placeholder='🔍 ابحث باسم العميل أو رقمه';box.style.width='100%';list.style.width='100%';
+s.parentNode.prepend(box,list);
+box.oninput=()=>{const q=qNorm(box.value);list.innerHTML='';if(!q)return;
+const l=D.parties.filter(p=>p.kind==='c'&&(qNorm(p.name).includes(q)||qNorm(p.phone).includes(q))).slice(0,8);
+if(!l.length)list.textContent='مفيش عميل بالاسم ده';
+for(const p of l){const b=document.createElement('button');b.textContent=p.name+(p.phone?' — '+p.phone:'');b.style.cssText='display:block;width:100%;margin-top:4px;text-align:right';
+b.onclick=()=>{s.value=p.name;s.onchange()};list.appendChild(b)}}};
