@@ -15,3 +15,5 @@ nav button{color:var(--t)}nav button.on{color:#f6e3a6}
 .sh td:nth-child(2){grid-column:1/-1}
 .sh td input,.sh td select{width:100%!important}.sh td:nth-child(3) input{width:42%!important}
 }
+header::before{display:none}
+#lg::before{content:"GOLDEN HOUSE";display:flex;align-items:center;justify-content:center;height:130px;background:#3b2a24;color:#e3c77a;font:bold 28px Georgia,serif;letter-spacing:2px}

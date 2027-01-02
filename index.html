@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مصنع روما</title><link rel="manifest" href="manifest.json">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GOLDEN HOUSE</title><link rel="manifest" href="manifest.json">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <style>
 :root{--bg:#eef1f0;--c:#fff;--t:#1d2b2a;--a:#1f5c57;--l:#d5dedc}*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--t)}
@@ -68,7 +68,7 @@ const us=SCOPE[me.role].filter(u=>!F.unit||u===F.unit),row=(t,f)=>[t,...us.map(f
 const net=u=>r2(sum(M[0][1],u)-sum(M[1][1],u)-sum(M[2][1],u));
 const made=u=>r2(D.docs.filter(d=>!d.void&&d.type==='production'&&d.unit===u&&inF(d)).reduce((a,d)=>a+n(d.made),0)),sv=u=>r2(Object.values(S).filter(x=>x.u===u).reduce((a,x)=>a+x.v,0));
 return[['البيان',...us.map(u=>U[u]),'الإجمالي'],[...(me.role[0]==='m'?[]:[...M.map(([t,f])=>row(t,u=>sum(f,u))),row('صافي الربح',net),row('رصيد الخزينة (حتى تاريخه)',u=>r2(sum(x=>x.dr==='الخزينة',u)-sum(x=>x.cr==='الخزينة',u)))]),row('قيمة المخزون',sv),row('الإنتاج',made)]]}}
-function render(){$('#hd').innerHTML=`<b>مصنع روما</b><span>${esc(me.name)} (${R[me.role]})</span><span>${day()}</span><span>${navigator.onLine?'متصل':'بدون إنترنت'}</span><button onclick="pw()">تغيير كلمة المرور</button><button onclick="location.reload()">خروج</button>`;
+function render(){$('#hd').innerHTML=`<b>GOLDEN HOUSE</b><span>${esc(me.name)} (${R[me.role]})</span><span>${day()}</span><span>${navigator.onLine?'متصل':'بدون إنترنت'}</span><button onclick="pw()">تغيير كلمة المرور</button><button onclick="location.reload()">خروج</button>`;
 $('#nv').innerHTML=PAGES().map(([k,t])=>`<button class="${k===page?'on':''}" onclick="page='${k}';render()">${t}</button>`).join('');
 let h=`<h2>${Object.fromEntries(PAGES())[page]}</h2><div class="bar">${['from','to'].map(k=>`<label>${k==='from'?'من':'إلى'}<input type="date" value="${F[k]}" onchange="F.${k}=this.value;render()"></label>`).join('')}<label>القسم<select onchange="F.unit=this.value;render()"><option value="">الكل</option>${SCOPE[me.role].map(u=>`<option value="${u}" ${F.unit===u?'selected':''}>${U[u]}</option>`).join('')}</select></label></div>`;
 const f=b=>`<form onsubmit="save(event)">${b}<button>حفظ</button></form>`;
@@ -97,7 +97,7 @@ async function cancel(id){const why=prompt('سبب الإلغاء');if(!why)retu
 async function toggle(id){const u=D.users.find(u=>u.id===id);u.off=!u.off;await put('users',u);await audit('تغيير حالة مستخدم',{name:u.name,off:u.off});render()}
 function down(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
 async function xlsx(full){if(!window.ExcelJS)return alert('مكتبة Excel لم تُحمّل؛ افتح البرنامج مرة وأنت متصل');const w=new ExcelJS.Workbook(),keys=full?PAGES().map(p=>p[0]).filter(k=>k!=='backup'):[page],keep=F;if(full)F={from:'',to:'',unit:''};
-for(const k of keys){const title=Object.fromEntries(PAGES())[k],[h,rows]=data(k),s=w.addWorksheet(title,{views:[{rightToLeft:true}]});s.addRows([['مصنع روما للصناعات النسيجية'],[title],['تاريخ التصدير: '+day()],['الفترة: '+(F.from||'البداية')+' - '+(F.to||'اليوم')],h,...rows]);s.getRow(5).font={bold:true};s.autoFilter={from:{row:5,column:1},to:{row:5,column:h.length}};s.columns.forEach(c=>{c.width=18;c.numFmt='#,##0.00'})}
+for(const k of keys){const title=Object.fromEntries(PAGES())[k],[h,rows]=data(k),s=w.addWorksheet(title,{views:[{rightToLeft:true}]});s.addRows([['GOLDEN HOUSE'],[title],['تاريخ التصدير: '+day()],['الفترة: '+(F.from||'البداية')+' - '+(F.to||'اليوم')],h,...rows]);s.getRow(5).font={bold:true};s.autoFilter={from:{row:5,column:1},to:{row:5,column:h.length}};s.columns.forEach(c=>{c.width=18;c.numFmt='#,##0.00'})}
 F=keep;down(new Blob([await w.xlsx.writeBuffer()]),(full?'all':page)+'-'+day()+'.xlsx')}
 async function backup(){const body=JSON.stringify(D);down(new Blob([JSON.stringify({app:'carpet-erp',sum:await hash(body),body})]),'backup-'+day()+'.json')}
 async function restore(file){try{const b=JSON.parse(await file.text());if(b.app!=='carpet-erp'||await hash(b.body)!==b.sum)throw 0;const x=JSON.parse(b.body);
