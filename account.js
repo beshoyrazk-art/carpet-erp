@@ -40,7 +40,7 @@ D.docs.push(...docs);const bad=negative();D.docs.splice(-docs.length);
 if(bad)return alert('فيه صنف مسجل في المخزن ورصيده لا يكفي');
 btn.disabled=true;if(fresh)await put('parties',c);for(const d of docs)await put('docs',d);await audit('حساب عميل '+cust,docs);await load();render();
 if(sales)invoice(docs[0].id)}
-const moves=pid=>D.docs.filter(d=>!d.void&&d.party===pid&&SCOPE[me.role].includes(d.unit)&&['sale','free','receipt','opening','return'].includes(d.type)).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
+const moves=pid=>D.docs.filter(d=>!d.void&&d.party===pid&&['sale','free','receipt','opening','return'].includes(d.type)).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
 const delta=d=>d.type==='return'?-amt(d):d.type==='sale'||d.type==='free'?amt(d)-n(d.paid):d.type==='receipt'?-n(d.amount):n(d.amount);
 const row=d=>d.type==='return'?[d.date,'مرتجع '+d.name,`${d.w||1} × ${d.h||1}`,d.count,d.price,-amt(d),'']:d.type==='sale'||d.type==='free'?[d.date,d.name||item(d.item).name,`${d.w||1} × ${d.h||1}`,d.count||d.qty,d.price,amt(d),n(d.paid)||'']:d.type==='receipt'?[d.date,'دفعة '+(d.note||''),'','','','',n(d.amount)]:[d.date,'رصيد سابق','','','',n(d.amount),''];
 const HEAD=['التاريخ','الصنف','المقاس','العدد','السعر','الإجمالي','الدفعات','الرصيد الحالي'];
@@ -60,5 +60,5 @@ s.columns.forEach((c,i)=>c.width=i===1?32:14);down(new Blob([await w.xlsx.writeB
 const acRender=render;
 render=function(){acRender();
 if(page==='sale')sheetPage();
-if(page==='parties'){const l=D.parties.filter(p=>inF({},p.unit)),head=$('#mn thead tr');head.insertAdjacentHTML('beforeend','<th></th>');
+if(page==='parties'){const l=D.parties.filter(p=>true),head=$('#mn thead tr');head.insertAdjacentHTML('beforeend','<th></th>');
 document.querySelectorAll('#mn tbody tr').forEach((tr,i)=>tr.insertAdjacentHTML('beforeend',`<td>${l[i].kind==='c'?`<button onclick="statement('${l[i].id}')">كشف حساب</button>`:''}</td>`))}};

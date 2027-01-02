@@ -1,7 +1,7 @@
 const lCalc=calc;
 calc=function(){const r=lCalc();for(const d of D.docs)if(d.type==='sopening'&&!d.void){r.B[d.party]=r2((r.B[d.party]||0)-n(d.amount));r.J.push({date:d.date,no:d.no,unit:d.unit,dr:'أرصدة افتتاحية',cr:'الموردون',amount:n(d.amount)})}return r};
 const lData=data;
-data=function(k){const r=lData(k);if(k!=='parties')return r;const l=D.parties.filter(p=>inF({},p.unit));return[[...r[0],'سقف الآجل'],r[1].map((x,i)=>[...x,l[i].kind==='c'?n(l[i].limit):''])]};
+data=function(k){const r=lData(k);if(k!=='parties')return r;const l=D.parties.filter(p=>true);return[[...r[0],'سقف الآجل'],r[1].map((x,i)=>[...x,l[i].kind==='c'?n(l[i].limit):''])]};
 const lSave=save;
 save=async function(ev){if(page!=='parties')return lSave(ev);const ids=new Set(D.parties.map(p=>p.id)),bal=n(ev.target.openbal.value);
 await lSave(ev);const p=D.parties.find(x=>!ids.has(x.id));if(!p||!bal)return;
@@ -27,6 +27,6 @@ const p=D.parties.find(x=>x.id===id);if(D.docs.length>count&&p.req){delete p.req
 const lRender=render;
 render=function(){lRender();
 if(page==='parties'){$('#mn form button').insertAdjacentHTML('beforebegin',inp('openbal','الرصيد السابق','number',true,0)+(me.role==='owner'?inp('limit','سقف الآجل (للعميل)','number',false):''));
-if(me.role==='owner'){const l=D.parties.filter(p=>inF({},p.unit));document.querySelectorAll('#mn tbody tr').forEach((tr,i)=>{if(l[i].kind==='c')tr.lastElementChild.insertAdjacentHTML('beforeend',` <button onclick="setLimit('${l[i].id}')">السقف</button>`)})}}
+if(me.role==='owner'){const l=D.parties.filter(p=>true);document.querySelectorAll('#mn tbody tr').forEach((tr,i)=>{if(l[i].kind==='c')tr.lastElementChild.insertAdjacentHTML('beforeend',` <button onclick="setLimit('${l[i].id}')">السقف</button>`)})}}
 if(me.role!=='owner')return;const q=D.parties.filter(p=>p.req&&p.req.ok==null);if(!q.length)return;
 $('#mn').insertAdjacentHTML('afterbegin',`<div class="bar" style="display:block"><b>طلبات تجاوز السقف (${q.length})</b>${q.map(p=>`<p>${esc(p.name)} — ${esc(p.req.by)}<br>${p.req.rows.filter(r=>r[1]||r[6]).map(r=>esc(r[1]+' | عدد '+(r[4]||'-')+' × '+(r[5]||'-')+(r[6]?' | دفعة '+r[6]:''))).join('<br>')}<br>الإجمالي ${p.req.total}، الرصيد هيبقى ${p.req.bal}، السقف ${n(p.limit)}<br><button onclick="decide('${p.id}',true)">موافقة</button> <button onclick="decide('${p.id}',false)">رفض</button></p>`).join('')}</div>`)};

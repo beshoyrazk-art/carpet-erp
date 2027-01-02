@@ -34,6 +34,7 @@ if(d.type==='sale'){const c=take(u,d.item,n(d.qty));e(d,u,'الخزينة','ال
 if(d.type==='production'){const c=take(u,d.item,n(d.qty)),x=n(d.extra);add(u,d.out,n(d.made),c+x);e(d,u,'مخزون إنتاج تام','المخزون',c);e(d,u,'مخزون إنتاج تام','الخزينة',x)}
 if(d.type==='transfer'){const c=take(u,d.item,n(d.qty));e(d,u,'بضاعة بالطريق','المخزون',c);if(d.received){add(d.to,d.item,n(d.qty),c);e({...d,date:d.received},d.to,'المخزون','جاري التحويلات',c);e({...d,date:d.received},u,'جاري التحويلات','بضاعة بالطريق',c)}}
 if(d.type==='rawcost'){s(u,d.item).v+=n(d.amount);e(d,u,'المخزون','الخزينة',d.amount)}
+if(d.type==='ostock'){add(u,d.item,n(d.qty),n(d.cost));e(d,u,'المخزون','أرصدة افتتاحية',n(d.cost))}
 if(d.type==='expense')e(d,u,'المصروفات','الخزينة',d.amount);
 if(d.type==='capital')e(d,u,'الخزينة','رأس المال',d.amount);
 if(d.type==='receipt'){e(d,u,'الخزينة','العملاء',d.amount);bal(d.party,-n(d.amount))}
@@ -55,7 +56,7 @@ function data(k){const{S,J,B}=calc();
 if(T[k]){const l=D.docs.filter(d=>d.type===k&&(inF(d)||(d.to&&inF(d,d.to))));return[['رقم','التاريخ','القسم','الصنف','الكمية','الطرف / الجهة','المبلغ','المنتج السليم','هالك','تالف','الحالة','المستخدم','ملاحظات'],l.map(d=>[d.no,d.date,U[d.unit],item(d.item).name||'',d.qty||'',party(d.party).name||U[d.to]||'',d.amount?n(d.amount):d.price?r2(d.qty*d.price-n(d.discount)):'',d.made||'',d.waste||'',d.damaged||'',d.void?'ملغي: '+d.void:k==='transfer'?(d.received?'مستلم':'بالطريق'):'مرحل',d.user,d.note||'']),l]}
 if(k==='stock')return[['القسم','الكود','الصنف','الوحدة','الرصيد','القيمة'],Object.values(S).filter(x=>inF({},x.u)).map(x=>[U[x.u],item(x.i).code,item(x.i).name,item(x.i).uom,x.q,r2(x.v)])];
 if(k==='items')return[['الكود','الاسم','النوع','الوحدة','حد أدنى'],D.items.map(i=>[i.code,i.name,i.kind,i.uom,i.min])];
-if(k==='parties')return[['الاسم','النوع','الهاتف','القسم','الرصيد (+ لنا / - علينا)'],D.parties.filter(p=>inF({},p.unit)).map(p=>[p.name,p.kind==='c'?'عميل':'مورد',p.phone,U[p.unit],B[p.id]||0])];
+if(k==='parties')return[['الاسم','النوع','الهاتف','القسم','الرصيد (+ لنا / - علينا)'],D.parties.filter(p=>true).map(p=>[p.name,p.kind==='c'?'عميل':'مورد',p.phone,U[p.unit],B[p.id]||0])];
 const j=J.filter(x=>inF(x));
 if(k==='journal')return[['التاريخ','المستند','القسم','من حـ/','إلى حـ/','المبلغ'],j.map(x=>[x.date,x.no,U[x.unit],x.dr,x.cr,x.amount])];
 if(k==='trial'){const a={};for(const x of j){(a[x.dr]??=[0,0])[0]+=x.amount;(a[x.cr]??=[0,0])[1]+=x.amount}return[['الحساب','مدين','دائن','الرصيد'],Object.entries(a).map(([h,[d,c]])=>[h,r2(d),r2(c),r2(d-c)])]}
@@ -109,4 +110,4 @@ if(first){const id=crypto.randomUUID();await put('users',{id,name:o.name,role:'o
 for(const u of D.users)if(u.name===o.name&&!u.off&&u.pass===await hash(u.id+o.pass)){me=u;await audit('دخول',{});await load();return render()}
 alert('بيانات الدخول غير صحيحة')}}
 start();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-</script><script src="pw.js"></script><script src="admin.js"></script><script src="invoice.js"></script><script src="account.js"></script><script src="session.js"></script><script src="void.js"></script><script src="inv2.js"></script><script src="inv3.js"></script><script src="more.js"></script><script src="raw.js"></script><script src="parties.js"></script><script src="details.js"></script><script src="limits.js"></script><script src="approve.js"></script></body></html>
+</script><script src="pw.js"></script><script src="admin.js"></script><script src="invoice.js"></script><script src="account.js"></script><script src="session.js"></script><script src="void.js"></script><script src="inv2.js"></script><script src="inv3.js"></script><script src="more.js"></script><script src="raw.js"></script><script src="parties.js"></script><script src="details.js"></script><script src="limits.js"></script><script src="approve.js"></script><script src="floors.js"></script></body></html>

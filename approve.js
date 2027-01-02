@@ -27,7 +27,7 @@ const b=document.createElement('button');b.textContent='⚠️ إبلاغ الم
 const aRender=render;
 render=function(){aRender();
 if(page==='parties'&&acc()){$('#mn form button').insertAdjacentHTML('beforebegin',inp('limit','سقف الآجل المقترح','number',false));
-const l=D.parties.filter(p=>inF({},p.unit));document.querySelectorAll('#mn tbody tr').forEach((tr,i)=>{if(l[i].kind==='c')tr.lastElementChild.insertAdjacentHTML('beforeend',` <button onclick="setLimit('${l[i].id}')">السقف</button>`)})}
+const l=D.parties.filter(p=>true);document.querySelectorAll('#mn tbody tr').forEach((tr,i)=>{if(l[i].kind==='c')tr.lastElementChild.insertAdjacentHTML('beforeend',` <button onclick="setLimit('${l[i].id}')">السقف</button>`)})}
 if(me.role!=='owner')return;
 const q=D.parties.filter(p=>p.pend),a=D.parties.filter(p=>p.alerts);if(!q.length&&!a.length)return;
 $('#mn').insertAdjacentHTML('afterbegin',`<div class="bar" style="display:block;border:2px solid #f58220"><b>🔔 إشعارات المالك (${q.length+a.length})</b>

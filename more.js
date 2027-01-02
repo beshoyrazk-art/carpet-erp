@@ -34,12 +34,12 @@ sheetPage=function(){m2Sheet();const c=current();if(!c)return;const l=moves(c.id
 document.querySelectorAll('#rows tr:not(.new)').forEach((tr,i)=>{if(!l[i].void&&(l[i].type==='sale'||l[i].type==='free'))tr.lastElementChild.insertAdjacentHTML('beforeend',` <button onclick="ret('${l[i].id}')">مرتجع</button>`)})};
 const m2Render=render;
 render=function(){m2Render();
-if(page==='home'){const[h,rows]=data('home'),B=calc().B,debt=r2(D.parties.filter(p=>p.kind==='c'&&SCOPE[me.role].includes(p.unit)).reduce((a,p)=>a+Math.max(0,B[p.id]||0),0));
+if(page==='home'){const[h,rows]=data('home'),B=calc().B,debt=r2(D.parties.filter(p=>p.kind==='c').reduce((a,p)=>a+Math.max(0,B[p.id]||0),0));
 const q={};for(const x of Object.values(calc().S))if(SCOPE[me.role].includes(x.u))q[x.i]=(q[x.i]||0)+x.q;const low=D.items.filter(i=>n(i.min)>(q[i.id]||0));
 const cards=rows.map(r=>[r[0],r.at(-1)]);if(me.role[0]!=='m')cards.push(['مديونية العملاء',debt]);
 $('#mn h2').insertAdjacentHTML('afterend',`<div class="bar">${[['d','اليوم'],['m','الشهر'],['y','السنة'],['','الكل']].map(([p,t])=>`<button onclick="period('${p}')">${t}</button>`).join('')}</div><div class="cards">${cards.map(([t,v])=>`<div><small>${t}</small><b>${Number(v).toLocaleString('en')}</b></div>`).join('')}</div>${low.length?`<div class="bar">⚠️ تحت الحد الأدنى: ${low.map(i=>esc(i.name)).join('، ')}</div>`:''}`)}
 const addCol=(list,btn)=>{$('#mn thead tr').insertAdjacentHTML('beforeend','<th></th>');document.querySelectorAll('#mn tbody tr').forEach((tr,i)=>tr.insertAdjacentHTML('beforeend',`<td>${btn(list[i])}</td>`))};
 if(page==='items'&&me.role==='owner')addCol(D.items,x=>`<button onclick="edit('items','${x.id}')">تعديل</button>`);
-if(page==='parties')addCol(D.parties.filter(p=>inF({},p.unit)),x=>`<button onclick="edit('parties','${x.id}')">تعديل</button>`);
+if(page==='parties')addCol(D.parties.filter(p=>true),x=>`<button onclick="edit('parties','${x.id}')">تعديل</button>`);
 if(page==='stock'&&['owner','fa','sa'].includes(me.role))addCol(Object.values(calc().S).filter(x=>inF({},x.u)),x=>`<button onclick="stocktake('${x.u}','${x.i}')">جرد</button>`)};
 document.head.insertAdjacentHTML('beforeend','<style>.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px}.cards div{background:#fff;border-radius:10px;border-top:4px solid #e3c77a;padding:10px;display:grid}.cards b{font-size:21px}</style>');
